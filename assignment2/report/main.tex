@@ -1,0 +1,135 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with `a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+
+\title{Data Mining - Assignment 2}
+\author{Konstantina Ellina}
+
+\begin{document}
+\maketitle
+
+\section{Model Development and Feature Selection}
+I chose two different types of models for this classification task: Random Forest and Multi-Layer Perceptron (MLP). Choosing Random Forest and Multi-Layer Perceptron (MLP) is strategic due to their distinct characteristics and advantages in handling complex datasets.\\
+
+\noindent
+Random Forest:
+\begin{itemize}
+\item Random Forest is less prone to overfitting compared to other algorithms because it builds multiple decision trees (a "forest") and merges their outputs. This ensemble approach averages multiple deep decision trees trained on different parts of the dataset, which generally leads to more stable and reliable predictions.
+\item Random Forest provides straightforward metrics for feature importance, which helps in understanding which variables most significantly impact the prediction. This is particularly useful in this task to refine the feature set and improve both accuracy and fairness.
+\end{itemize}
+Multi-Layer Perceptron (MLP):
+- With the right tuning of layers and neurons, an MLP can adapt to various data distributions, making it highly versatile for different types of classification tasks, including income prediction.
+- MLPs can scale with increased data and complexity by adjusting the network architecture (e.g., more hidden layers or neurons), which can be advantageous as the complexity of data or the dimensionality increases.
+- MLPs can handle high-dimensional feature spaces well, which is beneficial in cases where many features are derived from the data preprocessing or feature engineering phases.
+
+These models were trained using various combinations of features extracted from the dataset, aiming to identify which features most significantly influence income levels.
+
+1) Full Feature Set: All available features, providing a comprehensive view.
+2) Frequent Pattern Set: Features identified as significant from pattern analysis that took place in the previous assignment. I took the features that were part of the patterns I found in assignment 1 and made them a dataset ('marital status', 'workinghours', 'ability to speak english', 'gave birth this year', 'sex').
+3) Selected Feature Set: A subset chosen based on the results of the features importance calculated by Random Forest, which will be explained later ('age', 'education', 'workinghours', 'occupation', 'marital status').
+4) Less Selected Feature Set: A further reduced feature set excluding the marital status, which I thought it would effect the fairness of sexuality and the results in the testing part, and I wanted to see the difference ('age', 'education', 'workinghours', 'occupation').
+
+
+\section{Feature importance}
+Feature importance is a technique used to identify which features (variables) in a dataset have the most influence on the predictions of a model. In predictive modeling, knowing which features most significantly affect the outcome can help in understanding the model's behavior, refining the model by focusing on the most relevant features, and improving interpretability.
+That is exactly how I use it in this case. I used the feature importance in Random Forest and for the first dataset which is the one with all the columns of the given dataset. I couldn't use it for MLP, because neural networks don't have the ability to count feature importance. From the results I got, I realised which features are the most important for my predictions. So, I kept the most important ones and I created the 3rd dataset. As I saw in the results(which I will explain later), using this technique helped with the performance of the models and the fairness of the datasets.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{feature importance.png}
+    \label{fig:enter-label}
+\end{figure}
+
+
+\section{Fairness Analysis}
+In the development of my classification models, fairness is a paramount consideration, especially given the high-stakes nature of financial decision-making associated with loan approvals. A fair model must demonstrate equitable treatment across different demographic groups, with no focus on any specific gender.
+
+The evaluation of the fairness in the models includes examining the Disparate Impact and True Positive Rates (TPRs) for both male and female groups.
+The TPRs help a lot to understand the fairness as we see the difference between the male and female TPRs. The minimum the difference, the more fair the model.
+The disparate impact is the minimum of (TPR_male / TPR_female) and (TPR_female / TPR_male). A value of 1 indicates perfect fairness, where both groups have equal probabilities of receiving positive outcomes. Values deviating from 1 indicate potential bias, with values below 1 suggesting that the minority group is less likely to receive positive outcomes compared to the majority.
+
+As I compared the datasets, I realised that some have big difference in TPRs and the Disparate Impact score is way below 1. These metrics indicate that the model is not fair concerning sex. It shows a strong bias in favor of females over males. This bias could lead to unfair advantages or disadvantages in loan approvals if not addressed, potentially impacting males negatively by underestimating their income levels more frequently than females. So, from all the datasets I use, I try to distinguish the one with the minimum difference in TPRs and the highest Disparate Impact, as this one will be the fairest according to these metrics.
+
+The fairest of all the datasets is the 4th one(Less Selected Feature Set), having these results:
+Disparate Impact (should be close to 1): 0.9867192664312403
+True Positive Rate - Males: 0.844851904090268, Females: 0.8562231759656652
+
+And the more biased one is the 2nd one(Frequent Pattern Set), having these results:
+Disparate Impact (should be close to 1): 0.5982969819112196
+True Positive Rate - Males: 0.5867418899858956, Females: 0.98068669527897
+
+Comparing these 2 datasets, we can clearly see the difference they have in the fairness. In the 4th dataset, the Disparate Impact is almost 1 and the difference between the TPRs of males and females is approximately 0.01, which is really low. On the other hand, in the 2nd dataset, we have a really low Disparate Impact and a big TPR difference of approximately 0.40.
+
+I also realized that the fairness doesn't have to do with the model, but only with the data, as in both models the results of the fairness are approximately the same. 
+
+
+\section{Comparison of the models}
+In evaluating the classification models developed to predict income levels, I compared their performance and fairness across my four different datasets and the two algorithms. This comparison is vital to selecting the best model for automated loan allocation decisions by a bank. In my results, I recognised one bad, two mediocre and one good model. 
+
+\textbf{"Bad" Model} -> Dataset 2
+Either with the Random Forest, either with the MLP, the results were bad for the second dataset.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{dataset2.png}
+    \caption{Performance of dataset 2}
+    \label{fig:enter-label}
+\end{figure}
+
+This model is considered "bad" mainly due to its low disparate impact score, indicating significant bias, as the true positive rate for females is much higher than for males. Such a disparity suggests that the model is unfairly favoring females in predicting high income, which could lead to unequal loan approval rates.
+
+\textbf{"Mediocre" Model} -> Dataset 1, Dataset 3
+Either with the Random Forest, either with the MLP, the results were good enough, but still not the best ones for having a good result in the testing part.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{dataset1.png}
+    \caption{Performance of dataset 1}
+    \label{fig:enter-label}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{dataset3.png}
+    \caption{Performance of dataset 3}
+    \label{fig:enter-label}
+\end{figure}
+
+These models show mediocre performance, with moderate accuracy and ROC AUC. The disparate impact is closer to 1 compared to the "bad" model but still shows a preference towards females. This model represents a middle ground, performing adequately in fairness and accuracy but not excelling in either.
+
+
+\textbf{"Good" Model} -> Dataset 4
+Either with the Random Forest, either with the MLP, the results were really good for both.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{dataset4.png}
+    \caption{Performance of dataset 4}
+    \label{fig:enter-label}
+\end{figure}
+
+This model is identified as "good" due to its high disparate impact score, which is very close to 1, indicating minimal bias between male and female predictions. Both accuracy and ROC AUC are reasonably high, suggesting that the model is effective at classifying individuals accurately while maintaining fairness across gender groups.
+
+
+\textbf{Selected model for further use}
+The RandomForest model from Dataset 4 is chosen for further use in the second assignment. This selection is based on its strong balance of accuracy, fairness, and the ability to maintain close TPRs between genders. The high disparate impact score ensures that the model adheres to ethical standards and regulatory requirements, making it suitable for deployment in sensitive financial decision-making processes like loan approvals where fairness is crucial. This model not only meets the bank's requirement for accuracy but also upholds the commitment to fairness, ensuring that loan allocation processes are equitable across different genders.
+
+
+\section{Testing part}
+To estimate how the model will perform on this new data, several factors need to be considered. The chosen Random Forest model demonstrated a good balance of accuracy and fairness in training. It is expected to generalize well if the test data distribution does not significantly deviate from the training data used in Dataset 4. The model achieved an accuracy of approximately 0.7467 and a ROC AUC of 0.8098 on the validation set. If the test set is well-aligned with the training set, we can expect the model to perform within a similar range of accuracy and ROC AUC. Also, the reliability of the performance estimate depends heavily on how representative the test data is of the data the model was trained on. If the test dataset has similar characteristics (distribution of features, range of values, proportion of categorical variables) as the training set, then the model is likely to perform close to how it did during the validation phase.
+
+The model predicted that 980 applicants from the test set are likely to have a high income, which suggests that these individuals might be capable of repaying a loan. This number provides a quantitative estimate of how many loans the bank might consider approving based on the model's predictions, and, given the high disparate impact score near 1 and the small difference in males and females TPRs, the model is expected to maintain fairness across different demographic groups within the test data.
+
+
+\end{document}

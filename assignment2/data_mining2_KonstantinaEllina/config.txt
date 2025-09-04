@@ -1,0 +1,3 @@
+read_file=assignment2_income.xlsx
+test_file=assignment2_test.xlsx
+output_file = new_info_file.csv

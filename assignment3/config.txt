@@ -1,0 +1,2 @@
+read_file=assignment3_articles.xlsx
+output_file = clusters.xlsx
